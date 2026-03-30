@@ -150,6 +150,7 @@
       <button class="nav-item" onclick="switchPanel('egilme',this)"><span class="nav-dot"></span> Eğilme &amp; Kesme</button>
       <button class="nav-item" onclick="switchPanel('burulma',this)"><span class="nav-dot"></span> Burulma — Mil</button>
       <button class="nav-item" onclick="switchPanel('yorulma',this)"><span class="nav-dot"></span> Yorulma / Ömür</button>
+      <button class="nav-item" onclick="switchPanel('titresim',this)"><span class="nav-dot"></span> Titreşim — SDOF</button>
     </div>
     <div class="nav-section">
       <div class="nav-label">Referans</div>
@@ -700,6 +701,145 @@
       </div>
     </div>
 
+    <!-- ════════════════════ TİTREŞİM — SDOF -->
+    <div class="panel" id="panel-titresim">
+      <div class="panel-title">Titreşim Analizi — Tek Serbestlik Dereceli Sistem (SDOF)</div>
+      <div class="panel-desc">Doğal frekans, sönüm oranı ve rezonans riski kontrolü</div>
+      <div class="formula-strip">
+        <span class="fs-item"><span class="fs-sym">ωn</span> = √(k/m)</span><span class="fs-sep">·</span>
+        <span class="fs-item"><span class="fs-sym">fn</span> = ωn / 2π</span><span class="fs-sep">·</span>
+        <span class="fs-item"><span class="fs-sym">ζ</span> = c / (2√(km))</span><span class="fs-sep">·</span>
+        <span class="fs-item"><span class="fs-sym">MF</span> = 1/√((1−r²)²+(2ζr)²)</span>
+        <span class="fs-ref">Rao — Mechanical Vibrations §3.3 / ISO 10816</span>
+      </div>
+      <div class="pgrid">
+        <!-- form -->
+        <div class="card">
+          <div class="card-title">Parametreler</div>
+          <div class="field"><label>Kütle m</label><input type="number" id="tv-m" value="10" min="0.001"/><div class="unit-hint">kg</div></div>
+          <div class="field"><label>Yay rijitliği k</label><input type="number" id="tv-k" value="40000" min="0.01"/><div class="unit-hint">N/m</div></div>
+          <div class="field"><label>Sönüm katsayısı c</label><input type="number" id="tv-c" value="200" min="0"/><div class="unit-hint">N·s/m</div></div>
+          <div class="divider"></div>
+          <div class="field"><label>Çalışma frekansı f_op</label><input type="number" id="tv-fop" value="8" min="0" step="0.1"/><div class="unit-hint">Hz — rezonans riski için</div></div>
+          <button class="calc-btn" onclick="calcTitresim()">Hesapla</button>
+        </div>
+        <!-- visual -->
+        <div class="vis-card">
+          <div class="vis-svg-wrap">
+            <svg viewBox="0 0 280 200" width="280" height="200" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans,sans-serif">
+              <text x="140" y="14" font-size="10" fill="#9B9790" text-anchor="middle">SDOF Kütle-Yay-Sönüm Modeli</text>
+              <!-- ceiling -->
+              <rect x="40" y="22" width="200" height="7" rx="2" fill="#6B6760"/>
+              <line x1="40" y1="29" x2="240" y2="29" stroke="#6B6760" stroke-width="1"/>
+              <!-- hatch lines for ceiling -->
+              <line x1="48" y1="22" x2="42" y2="29" stroke="#6B6760" stroke-width="1" opacity="0.5"/>
+              <line x1="62" y1="22" x2="56" y2="29" stroke="#6B6760" stroke-width="1" opacity="0.5"/>
+              <line x1="76" y1="22" x2="70" y2="29" stroke="#6B6760" stroke-width="1" opacity="0.5"/>
+              <line x1="90" y1="22" x2="84" y2="29" stroke="#6B6760" stroke-width="1" opacity="0.5"/>
+              <line x1="104" y1="22" x2="98" y2="29" stroke="#6B6760" stroke-width="1" opacity="0.5"/>
+              <line x1="118" y1="22" x2="112" y2="29" stroke="#6B6760" stroke-width="1" opacity="0.5"/>
+              <line x1="132" y1="22" x2="126" y2="29" stroke="#6B6760" stroke-width="1" opacity="0.5"/>
+              <line x1="146" y1="22" x2="140" y2="29" stroke="#6B6760" stroke-width="1" opacity="0.5"/>
+              <line x1="160" y1="22" x2="154" y2="29" stroke="#6B6760" stroke-width="1" opacity="0.5"/>
+              <line x1="174" y1="22" x2="168" y2="29" stroke="#6B6760" stroke-width="1" opacity="0.5"/>
+              <line x1="188" y1="22" x2="182" y2="29" stroke="#6B6760" stroke-width="1" opacity="0.5"/>
+              <line x1="202" y1="22" x2="196" y2="29" stroke="#6B6760" stroke-width="1" opacity="0.5"/>
+              <line x1="216" y1="22" x2="210" y2="29" stroke="#6B6760" stroke-width="1" opacity="0.5"/>
+              <line x1="230" y1="22" x2="224" y2="29" stroke="#6B6760" stroke-width="1" opacity="0.5"/>
+              <!-- spring (left side) -->
+              <line x1="90" y1="29" x2="90" y2="44" stroke="#1D6348" stroke-width="1.5"/>
+              <polyline points="90,44 78,50 102,58 78,66 102,74 78,82 102,90 90,96" fill="none" stroke="#1D6348" stroke-width="1.8"/>
+              <line x1="90" y1="96" x2="90" y2="108" stroke="#1D6348" stroke-width="1.5"/>
+              <text x="58" y="72" font-size="10" fill="#1D6348" font-weight="500">k</text>
+              <!-- damper (right side) -->
+              <line x1="190" y1="29" x2="190" y2="55" stroke="#8A5C1A" stroke-width="1.5"/>
+              <rect x="178" y="55" width="24" height="30" rx="2" fill="none" stroke="#8A5C1A" stroke-width="1.8"/>
+              <line x1="190" y1="85" x2="190" y2="108" stroke="#8A5C1A" stroke-width="1.5"/>
+              <line x1="183" y1="70" x2="197" y2="70" stroke="#8A5C1A" stroke-width="2.5"/>
+              <text x="206" y="72" font-size="10" fill="#8A5C1A" font-weight="500">c</text>
+              <!-- mass -->
+              <rect x="60" y="108" width="160" height="44" rx="5" fill="#E8F4EF" stroke="#1D6348" stroke-width="1.8"/>
+              <text x="140" y="135" font-size="14" fill="#1D6348" text-anchor="middle" font-weight="500">m</text>
+              <!-- force arrow down -->
+              <defs>
+                <marker id="tv-dn" markerWidth="6" markerHeight="6" refX="3" refY="6" orient="auto"><polygon points="0,0 6,0 3,6" fill="#8A2222"/></marker>
+                <marker id="tv-up" markerWidth="6" markerHeight="6" refX="3" refY="0" orient="auto"><polygon points="0,6 6,6 3,0" fill="#185FA5"/></marker>
+              </defs>
+              <line x1="140" y1="155" x2="140" y2="180" stroke="#8A2222" stroke-width="2" marker-end="url(#tv-dn)"/>
+              <text x="148" y="175" font-size="10" fill="#8A2222">F(t)</text>
+              <!-- x displacement -->
+              <line x1="232" y1="108" x2="232" y2="152" stroke="#185FA5" stroke-width="1.5" stroke-dasharray="3,2"/>
+              <line x1="232" y1="108" x2="250" y2="108" stroke="#185FA5" stroke-width="1" stroke-dasharray="2,2"/>
+              <line x1="232" y1="152" x2="250" y2="152" stroke="#185FA5" stroke-width="1" stroke-dasharray="2,2"/>
+              <line x1="244" y1="112" x2="244" y2="148" stroke="#185FA5" stroke-width="1.5" marker-end="url(#tv-dn)"/>
+              <text x="252" y="134" font-size="10" fill="#185FA5">x(t)</text>
+            </svg>
+          </div>
+          <div class="unit-table">
+            <div class="unit-table-title">Sembol açıklamaları</div>
+            <div class="unit-row"><span class="unit-sym">m</span><span class="unit-desc">Titreşen kütle <span class="unit-unit">[kg]</span></span></div>
+            <div class="unit-row"><span class="unit-sym">k</span><span class="unit-desc">Yay (rijitlik) katsayısı <span class="unit-unit">[N/m]</span></span></div>
+            <div class="unit-row"><span class="unit-sym">c</span><span class="unit-desc">Viskoz sönüm katsayısı <span class="unit-unit">[N·s/m]</span></span></div>
+            <div class="unit-row"><span class="unit-sym">ωn</span><span class="unit-desc">Doğal açısal frekans <span class="unit-unit">[rad/s]</span></span></div>
+            <div class="unit-row"><span class="unit-sym">ζ</span><span class="unit-desc">Sönüm oranı (damping ratio) <span class="unit-unit">[—]</span></span></div>
+            <div class="unit-row"><span class="unit-sym">MF</span><span class="unit-desc">Büyütme katsayısı (magnification) <span class="unit-unit">[—]</span></span></div>
+          </div>
+        </div>
+        <!-- results -->
+        <div>
+          <div class="result-box" id="tv-result">
+            <div class="result-header">Hesap Sonuçları</div>
+            <div class="result-empty">Parametreleri girip Hesapla'ya tıklayın.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- THEORY: TİTREŞİM -->
+      <div class="theory-wrap">
+        <button class="theory-toggle" onclick="toggleTheory(this)">
+          <span>Teorik Bilgi — SDOF Titreşim Analizi</span>
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 11L2 5h12z"/></svg>
+        </button>
+        <div class="theory-body">
+          <div class="th-section">
+            <div class="th-h">Hareket Denklemi</div>
+            <div class="th-p">Tek serbestlik dereceli (SDOF) bir kütle-yay-sönüm sistemi için Newton'un ikinci yasasından elde edilen hareket denklemi:</div>
+            <span class="th-formula">m·ẍ + c·ẋ + k·x = F(t)</span>
+            <div class="th-p">Serbest titreşimde F(t)=0. Başlangıç koşullarına bağlı çözüm, sönüm oranı ζ'ye göre üç farklı davranış sergiler: eksik sönümlü (ζ &lt; 1), kritik sönümlü (ζ = 1), aşırı sönümlü (ζ &gt; 1).</div>
+          </div>
+          <div class="th-section">
+            <div class="th-h">Doğal Frekans</div>
+            <div class="th-p">Sönümsüz doğal açısal frekans ve doğal frekans:</div>
+            <span class="th-formula">ωn = √(k/m) [rad/s]</span><br>
+            <span class="th-formula">fn = ωn / (2π) [Hz]</span>
+            <div class="th-p">Sönümlü sistemde gerçek titreşim frekansı biraz daha düşüktür:</div>
+            <span class="th-formula">ωd = ωn · √(1 − ζ²)</span>
+          </div>
+          <div class="th-section">
+            <div class="th-h">Sönüm Oranı ve Kritik Sönüm</div>
+            <div class="th-p">Kritik sönüm katsayısı cc sistemin salınımsız olarak denge konumuna dönmesi için gereken minimum c değeridir:</div>
+            <span class="th-formula">cc = 2√(k·m) = 2·m·ωn</span>
+            <span class="th-formula">ζ = c / cc</span>
+            <div class="th-p">Mühendislik yapılarında tipik ζ değerleri: çelik yapılar 0.01–0.02, beton 0.02–0.05, mekanik sistemler 0.05–0.15.</div>
+          </div>
+          <div class="th-section">
+            <div class="th-h">Rezonans ve Büyütme Katsayısı</div>
+            <div class="th-p">Harmonik zorlanmış titreşimde (F(t) = F₀·sin(Ωt)), frekans oranı r = Ω/ωn tanımlanır. Steady-state genlik büyütmesi:</div>
+            <span class="th-formula">MF = 1 / √((1−r²)² + (2ζr)²)</span>
+            <div class="th-p">r → 1 (rezonans) durumunda MF = 1/(2ζ)'ye ulaşır. ζ = 0.05 için MF ≈ 10 olur — genlik 10 katına çıkar. Bu nedenle çalışma frekansı doğal frekansın %80'inden uzakta tutulmalıdır.</div>
+            <div class="th-warn">Tasarım kuralı: f_çalışma &lt; 0.7·fn veya f_çalışma &gt; 1.4·fn olmalıdır (ISO 10816 / API 670). Rezonans bandında çalışmak makine ömrünü dramatik biçimde azaltır.</div>
+          </div>
+          <div class="ref-list">
+            <div class="ref-title">Kaynaklar</div>
+            <div class="ref-item"><span class="ref-num">[1]</span>Rao, S.S. — <em>Mechanical Vibrations</em>, 6. baskı, Pearson, 2017. Bölüm 2 (SDOF), Bölüm 3 (Zorlanmış Titreşim).</div>
+            <div class="ref-item"><span class="ref-num">[2]</span>Thomson, W.T., Dahleh, M.D. — <em>Theory of Vibration with Applications</em>, 5. baskı, Prentice Hall, 1998.</div>
+            <div class="ref-item"><span class="ref-num">[3]</span>ISO 10816-1:1995 — Mechanical vibration: Evaluation of machine vibration by measurements on non-rotating parts.</div>
+            <div class="ref-item"><span class="ref-num">[4]</span>API 670:2014 — Machinery Protection Systems, 5. baskı.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- ════════════════════ MALZEME DB -->
     <div class="panel" id="panel-malzeme">
       <div class="panel-title">Malzeme Veritabanı</div>
@@ -812,6 +952,41 @@ function calcBurulma(){
     ['Burulma açısı φ',fmt(phi,4)+' °'],['Rijitlik T/φ',fmt(T/phi,1)+' N·mm/°'],
     ['Güvenlik katsayısı SF',fmt(r,2)]
   ],getVerdict(r));
+}
+function calcTitresim(){
+  const m=+document.getElementById('tv-m').value;
+  const k=+document.getElementById('tv-k').value;
+  const c=+document.getElementById('tv-c').value;
+  const fop=+document.getElementById('tv-fop').value;
+  const wn=Math.sqrt(k/m);
+  const fn=wn/(2*Math.PI);
+  const cc=2*Math.sqrt(k*m);
+  const zeta=c/cc;
+  const wd=wn*Math.sqrt(Math.max(0,1-zeta*zeta));
+  const fd=wd/(2*Math.PI);
+  const r=fop>0?fop/fn:0;
+  const MF=1/Math.sqrt(Math.pow(1-r*r,2)+Math.pow(2*zeta*r,2));
+  let verdict;
+  if(r===0){
+    verdict={cls:'verdict-ok',label:'Rezonans kontrolü yapılmadı',sf:'f_op girilmedi'};
+  } else if(r>=0.8&&r<=1.2){
+    verdict={cls:'verdict-fail',label:'REZONANS — Kritik bölge!',sf:'r = '+fmt(r,3)};
+  } else if((r>=0.7&&r<0.8)||(r>1.2&&r<=1.4)){
+    verdict={cls:'verdict-warn',label:'SINIRDA — Rezonansa yakın',sf:'r = '+fmt(r,3)};
+  } else {
+    verdict={cls:'verdict-ok',label:'GÜVENLİ — Rezonans bölgesi dışı',sf:'r = '+fmt(r,3)};
+  }
+  const sonucSon=zeta<1?'Eksik sönümlü (salınımlı)':zeta===1?'Kritik sönümlü':'Aşırı sönümlü';
+  document.getElementById('tv-result').innerHTML=buildResult([
+    ['Doğal açısal frekans ωn',fmt(wn,3)+' rad/s'],
+    ['Doğal frekans fn',fmt(fn,4)+' Hz'],
+    ['Kritik sönüm cc',fmt(cc,2)+' N·s/m'],
+    ['Sönüm oranı ζ',fmt(zeta,4)],
+    ['Sönümlü frekans fd',fmt(fd,4)+' Hz'],
+    ['Frekans oranı r',fop>0?fmt(r,4):'—'],
+    ['Büyütme katsayısı MF',fop>0?fmt(MF,3):'—'],
+    ['Sönüm türü',sonucSon]
+  ],verdict);
 }
 function calcYorulma(){
   const sm_x=+document.getElementById('yor-smax').value,sm_n=+document.getElementById('yor-smin').value;
