@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mukavemet Hesap Araçları</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=DM+Mono:wght@400;500&display=swap');
+  :root {
+    --bg:#F7F6F3; --surface:#FFFFFF; --surface2:#F0EEE9;
+    --border:#E2DED7; --border2:#CCC8BF;
+    --text:#1A1916; --text2:#6B6760; --text3:#9B9790;
+    --accent:#1D6348; --accent-light:#E8F4EF;
+    --warn:#8A5C1A; --warn-light:#FDF3E3;
+    --danger:#8A2222; --danger-light:#FDEAEA;
+    --radius:10px; --radius-sm:6px;
+    --shadow:0 1px 3px rgba(0,0,0,0.06),0 1px 2px rgba(0,0,0,0.04);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'DM Sans',-apple-system,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.6;min-height:100vh;}
+  header{background:var(--surface);border-bottom:1px solid var(--border);padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:58px;position:sticky;top:0;z-index:100;}
+  .logo{display:flex;align-items:center;gap:10px;}
+  .logo-icon{width:28px;height:28px;background:var(--accent);border-radius:7px;display:flex;align-items:center;justify-content:center;}
+  .logo-icon svg{width:16px;height:16px;fill:white;}
+  .logo-text{font-size:15px;font-weight:500;letter-spacing:-0.02em;}
+  .logo-sub{font-size:11px;color:var(--text3);margin-top:-2px;font-weight:300;}
+  .print-btn{padding:6px 14px;border:1px solid var(--border2);border-radius:var(--radius-sm);background:transparent;color:var(--text2);font-size:12px;font-family:inherit;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:6px;}
+  .print-btn:hover{background:var(--surface2);color:var(--text);}
+  .layout{display:flex;min-height:calc(100vh - 58px);}
+  nav{width:210px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);padding:1.5rem 0;position:sticky;top:58px;height:calc(100vh - 58px);overflow-y:auto;}
+  .nav-section{padding:0 1rem;margin-bottom:1.5rem;}
+  .nav-label{font-size:10px;font-weight:500;letter-spacing:.08em;color:var(--text3);text-transform:uppercase;padding:0 .5rem;margin-bottom:4px;}
+  .nav-item{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:var(--radius-sm);cursor:pointer;transition:all .12s;color:var(--text2);font-size:13px;border:none;background:none;width:100%;text-align:left;}
+  .nav-item .nav-dot{width:6px;height:6px;border-radius:50%;background:var(--border2);flex-shrink:0;transition:background .12s;}
+  .nav-item:hover{background:var(--surface2);color:var(--text);}
+  .nav-item.active{background:var(--accent-light);color:var(--accent);font-weight:500;}
+  .nav-item.active .nav-dot{background:var(--accent);}
+  main{flex:1;padding:2rem;max-width:1120px;}
+  .panel{display:none;animation:fadeIn .18s ease;}
+  .panel.active{display:block;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+  .panel-title{font-size:20px;font-weight:500;letter-spacing:-.03em;margin-bottom:3px;}
+  .panel-desc{font-size:13px;color:var(--text3);margin-bottom:.75rem;}
+  .formula-strip{display:flex;align-items:center;flex-wrap:wrap;gap:5px 4px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 14px;margin-bottom:1.25rem;font-family:'DM Mono',monospace;font-size:11.5px;color:var(--text2);}
+  .fs-item{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;}
+  .fs-sym{color:var(--accent);font-weight:500;}
+  .fs-sep{color:var(--border2);font-size:10px;padding:0 2px;}
+  .fs-ref{margin-left:auto;font-family:'DM Sans',sans-serif;font-size:10px;color:var(--text3);font-style:italic;padding-left:10px;white-space:nowrap;}
+  /* 3-col grid: form | visual | results */
+  .pgrid{display:grid;grid-template-columns:255px 1fr 1fr;gap:16px;align-items:start;}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.1rem 1.2rem;box-shadow:var(--shadow);}
+  .card-title{font-size:10px;font-weight:500;letter-spacing:.07em;text-transform:uppercase;color:var(--text3);margin-bottom:.9rem;}
+  .field{margin-bottom:10px;}
+  .field label{display:block;font-size:12px;color:var(--text2);margin-bottom:3px;}
+  .field input,.field select{width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg);color:var(--text);font-size:13px;font-family:inherit;transition:border-color .12s,box-shadow .12s;appearance:none;}
+  .field input:focus,.field select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(29,99,72,.1);}
+  .field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%239B9790' d='M6 8L1 3h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-color:var(--bg);padding-right:28px;}
+  .unit-hint{font-size:11px;color:var(--text3);margin-top:2px;}
+  .sf-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:3px;}
+  .sf-row label{font-size:12px;color:var(--text2);}
+  .sf-auto{font-size:10px;padding:2px 7px;border-radius:99px;background:var(--accent-light);color:var(--accent);font-weight:500;}
+  .calc-btn{width:100%;padding:9px 16px;background:var(--accent);color:white;border:none;border-radius:var(--radius-sm);font-size:13px;font-weight:500;font-family:inherit;cursor:pointer;transition:opacity .12s,transform .1s;margin-top:8px;}
+  .calc-btn:hover{opacity:.9;}
+  .calc-btn:active{transform:scale(.99);}
+  .divider{height:1px;background:var(--border);margin:10px 0;}
+  /* visual card */
+  .vis-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;}
+  .vis-svg-wrap{padding:1rem 1rem .75rem;border-bottom:1px solid var(--border);display:flex;justify-content:center;background:var(--bg);}
+  .vis-svg-wrap svg{max-width:100%;height:auto;}
+  .unit-table{padding:.75rem 1rem;}
+  .unit-table-title{font-size:10px;font-weight:500;letter-spacing:.07em;text-transform:uppercase;color:var(--text3);margin-bottom:6px;}
+  .unit-row{display:grid;grid-template-columns:38px 1fr;gap:6px;align-items:baseline;padding:4px 0;border-bottom:1px solid var(--border);font-size:12px;}
+  .unit-row:last-child{border-bottom:none;}
+  .unit-sym{font-family:'DM Mono',monospace;font-size:12px;font-weight:500;color:var(--accent);}
+  .unit-desc{color:var(--text2);line-height:1.4;}
+  .unit-unit{font-family:'DM Mono',monospace;font-size:10px;color:var(--text3);}
+  /* results */
+  .result-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);}
+  .result-empty{padding:2rem 1.25rem;text-align:center;color:var(--text3);font-size:13px;}
+  .result-header{padding:10px 14px;border-bottom:1px solid var(--border);font-size:10px;font-weight:500;letter-spacing:.07em;text-transform:uppercase;color:var(--text3);}
+  .result-row{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;border-bottom:1px solid var(--border);font-size:12px;}
+  .result-row:last-of-type{border-bottom:none;}
+  .result-label{color:var(--text2);}
+  .result-val{font-family:'DM Mono',monospace;font-size:12px;font-weight:500;color:var(--text);}
+  .result-verdict{padding:11px 14px;display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:500;border-top:1px solid var(--border);}
+  .verdict-ok{background:var(--accent-light);color:var(--accent);}
+  .verdict-warn{background:var(--warn-light);color:var(--warn);}
+  .verdict-fail{background:var(--danger-light);color:var(--danger);}
+  .verdict-sf{font-family:'DM Mono',monospace;font-size:11px;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.65);}
+  /* mat table */
+  .mat-table-wrap{overflow-x:auto;}
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  thead tr{border-bottom:2px solid var(--border);}
+  th{padding:8px 12px;text-align:left;font-size:11px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:var(--text3);}
+  th.r{text-align:right;}
+  td{padding:9px 12px;border-bottom:1px solid var(--border);}
+  td.r{text-align:right;font-family:'DM Mono',monospace;font-size:12px;color:var(--text2);}
+  tbody tr:hover{background:var(--surface2);}
+  .mat-badge{display:inline-block;padding:2px 7px;border-radius:99px;font-size:10px;font-weight:500;}
+  .mat-en{background:#EAF3DE;color:#3B6D11;}
+  .mat-asme{background:#E6F1FB;color:#185FA5;}
+  .mat-din{background:#FAEEDA;color:#854F0B;}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .formula-box{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:11px 13px;font-family:'DM Mono',monospace;font-size:12px;color:var(--text2);line-height:1.9;}
+  .formula-box span{color:var(--accent);font-weight:500;}
+  /* ── THEORY ACCORDION ── */
+  .theory-wrap{margin-top:1.5rem;}
+  .theory-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;padding:11px 16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);cursor:pointer;font-size:13px;font-weight:500;color:var(--text2);font-family:inherit;transition:background .12s,color .12s;box-shadow:var(--shadow);}
+  .theory-toggle:hover{background:var(--surface2);color:var(--text);}
+  .theory-toggle.open{border-bottom-left-radius:0;border-bottom-right-radius:0;border-bottom-color:transparent;color:var(--accent);}
+  .theory-toggle svg{transition:transform .2s;flex-shrink:0;}
+  .theory-toggle.open svg{transform:rotate(180deg);}
+  .theory-body{display:none;background:var(--surface);border:1px solid var(--border);border-top:none;border-bottom-left-radius:var(--radius);border-bottom-right-radius:var(--radius);padding:1.4rem 1.6rem 1.6rem;box-shadow:var(--shadow);}
+  .theory-body.open{display:block;animation:fadeIn .15s ease;}
+  .th-section{margin-bottom:1.3rem;}
+  .th-section:last-child{margin-bottom:0;}
+  .th-h{font-size:12px;font-weight:500;color:var(--text);margin-bottom:.4rem;letter-spacing:.01em;}
+  .th-p{font-size:12.5px;color:var(--text2);line-height:1.75;margin-bottom:.5rem;}
+  .th-p:last-child{margin-bottom:0;}
+  .th-formula{display:inline-block;font-family:'DM Mono',monospace;font-size:11.5px;background:var(--surface2);border:1px solid var(--border);border-radius:4px;padding:3px 9px;margin:3px 0;color:var(--text);}
+  .th-warn{background:var(--warn-light);border-left:3px solid var(--warn);border-radius:0 4px 4px 0;padding:8px 12px;font-size:12px;color:var(--warn);margin-top:.6rem;}
+  .th-info{background:var(--accent-light);border-left:3px solid var(--accent);border-radius:0 4px 4px 0;padding:8px 12px;font-size:12px;color:var(--accent);margin-top:.6rem;}
+  .ref-list{margin-top:1.1rem;padding-top:1rem;border-top:1px solid var(--border);}
+  .ref-title{font-size:10px;font-weight:500;letter-spacing:.07em;text-transform:uppercase;color:var(--text3);margin-bottom:6px;}
+  .ref-item{font-size:11.5px;color:var(--text3);line-height:1.6;padding:3px 0;border-bottom:1px solid var(--border);}
+  .ref-item:last-child{border-bottom:none;}
+  .ref-num{font-family:'DM Mono',monospace;color:var(--accent);margin-right:6px;font-size:10px;}
+  @media print{header,nav{display:none!important;}.layout{display:block;}main{padding:0;max-width:100%;}.panel{display:block!important;page-break-after:always;}.calc-btn{display:none;}.theory-body{display:block!important;}body{background:white;}}
+  @media(max-width:960px){.pgrid{grid-template-columns:1fr 1fr;}.pgrid>.vis-card{grid-column:span 2;}.fs-ref{display:none;}}
+  @media(max-width:640px){.pgrid{grid-template-columns:1fr;}.pgrid>.vis-card{grid-column:auto;}nav{display:none;}main{padding:1rem;}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">
+    <div class="logo-icon"><svg viewBox="0 0 16 16"><path d="M8 1L1 5v6l7 4 7-4V5L8 1zm0 1.8l5.2 3-5.2 3-5.2-3 5.2-3zM2 6.6l5.3 3.1v5.5L2 12.1V6.6zm6.7 8.6V9.7L14 6.6v5.5l-5.3 3.1z"/></svg></div>
+    <div><div class="logo-text">Mukavemet Araçları</div><div class="logo-sub">Mekanik Tasarım Hesap Platformu</div></div>
+  </div>
+  <button class="print-btn" onclick="window.print()">
+    <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2h8v3H4V2zm-2 4h12a1 1 0 011 1v4a1 1 0 01-1 1h-1v2H4v-2H3a1 1 0 01-1-1V7a1 1 0 011-1zm9 2a.75.75 0 100 1.5.75.75 0 000-1.5zM4 11v3h8v-3H4z"/></svg>
+    Yazdır / PDF
+  </button>
+</header>
+
+<div class="layout">
+  <nav>
+    <div class="nav-section">
+      <div class="nav-label">Hesaplar</div>
+      <button class="nav-item active" onclick="switchPanel('cekme',this)"><span class="nav-dot"></span> Çekme / Basma</button>
+      <button class="nav-item" onclick="switchPanel('egilme',this)"><span class="nav-dot"></span> Eğilme &amp; Kesme</button>
+      <button class="nav-item" onclick="switchPanel('burulma',this)"><span class="nav-dot"></span> Burulma — Mil</button>
+      <button class="nav-item" onclick="switchPanel('yorulma',this)"><span class="nav-dot"></span> Yorulma / Ömür</button>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Referans</div>
+      <button class="nav-item" onclick="switchPanel('malzeme',this)"><span class="nav-dot"></span> Malzeme DB</button>
+      <button class="nav-item" onclick="switchPanel('formul',this)"><span class="nav-dot"></span> Formül Kitaplığı</button>
+    </div>
+  </nav>
+
+  <main>
+
+    <!-- ════════════════════ ÇEKME / BASMA -->
+    <div class="panel active" id="panel-cekme">
+      <div class="panel-title">Çekme / Basma Gerilmesi</div>
+      <div class="panel-desc">Eksenel yüklü kesitlerde normal gerilme ve güvenlik kontrolü</div>
+      <div class="formula-strip">
+        <span class="fs-item"><span class="fs-sym">σ</span> = F / A</span><span class="fs-sep">·</span>
+        <span class="fs-item"><span class="fs-sym">σ_izin</span> = Fy / SF</span><span class="fs-sep">·</span>
+        <span class="fs-item"><span class="fs-sym">Kontrol:</span> σ ≤ σ_izin</span>
+        <span class="fs-ref">EN 1993-1-1 §6.2.4 / ASME BPVC Sec. VIII</span>
+      </div>
+      <div class="pgrid">
+        <!-- form -->
+        <div class="card">
+          <div class="card-title">Parametreler</div>
+          <div class="field"><label>Kuvvet F</label><input type="number" id="cb-F" value="10000" min="0"/><div class="unit-hint">N — Newton</div></div>
+          <div class="field"><label>Kesit alanı A</label><input type="number" id="cb-A" value="100" min="0.01"/><div class="unit-hint">mm²</div></div>
+          <div class="field"><label>Malzeme</label>
+            <select id="cb-mat" onchange="autoSF('cb-sf','cb-std')">
+              <option value="235,360">S235 — Fy=235 / Fu=360 MPa</option>
+              <option value="275,430">S275 — Fy=275 / Fu=430 MPa</option>
+              <option value="355,510">S355 — Fy=355 / Fu=510 MPa</option>
+              <option value="620,860">42CrMo4 (QT) — Fy=620 / Fu=860 MPa</option>
+              <option value="1000,1260">Inconel 718 — Fy=1000 / Fu=1260 MPa</option>
+              <option value="276,620">AISI 304 — Fy=276 / Fu=620 MPa</option>
+              <option value="503,572">Al 7075-T6 — Fy=503 / Fu=572 MPa</option>
+            </select>
+          </div>
+          <div class="field"><label>Standart</label>
+            <select id="cb-std" onchange="autoSF('cb-sf','cb-std')">
+              <option value="1.5">EN 1993 (Eurocode 3)</option>
+              <option value="1.67">ASME BPVC</option>
+              <option value="1.5">DIN 18800</option>
+            </select>
+          </div>
+          <div class="sf-row"><label>Güvenlik katsayısı (SF)</label><span class="sf-auto">Otomatik</span></div>
+          <div class="field"><input type="number" id="cb-sf" value="1.5" step="0.1" min="1"/></div>
+          <button class="calc-btn" onclick="calcCekme()">Hesapla</button>
+        </div>
+        <!-- visual -->
+        <div class="vis-card">
+          <div class="vis-svg-wrap">
+            <svg viewBox="0 0 280 185" width="280" height="185" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans,sans-serif">
+              <text x="140" y="16" font-size="10" fill="#9B9790" text-anchor="middle">Çekme yükü altında çubuk</text>
+              <!-- bar -->
+              <rect x="70" y="55" width="140" height="60" rx="4" fill="#E8F4EF" stroke="#1D6348" stroke-width="1.5"/>
+              <!-- hatch lines -->
+              <line x1="86" y1="55" x2="86" y2="115" stroke="#1D6348" stroke-width="0.4" opacity="0.25"/>
+              <line x1="102" y1="55" x2="102" y2="115" stroke="#1D6348" stroke-width="0.4" opacity="0.25"/>
+              <line x1="118" y1="55" x2="118" y2="115" stroke="#1D6348" stroke-width="0.4" opacity="0.25"/>
+              <line x1="134" y1="55" x2="134" y2="115" stroke="#1D6348" stroke-width="0.4" opacity="0.25"/>
+              <line x1="150" y1="55" x2="150" y2="115" stroke="#1D6348" stroke-width="0.4" opacity="0.25"/>
+              <line x1="166" y1="55" x2="166" y2="115" stroke="#1D6348" stroke-width="0.4" opacity="0.25"/>
+              <line x1="182" y1="55" x2="182" y2="115" stroke="#1D6348" stroke-width="0.4" opacity="0.25"/>
+              <line x1="198" y1="55" x2="198" y2="115" stroke="#1D6348" stroke-width="0.4" opacity="0.25"/>
+              <!-- left force arrow -->
+              <defs><marker id="arr-r" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><polygon points="0,0 6,3 0,6" fill="#8A2222"/></marker>
+              <marker id="arr-l" markerWidth="6" markerHeight="6" refX="1" refY="3" orient="auto"><polygon points="6,0 0,3 6,6" fill="#8A2222"/></marker></defs>
+              <line x1="20" y1="85" x2="68" y2="85" stroke="#8A2222" stroke-width="2" marker-end="url(#arr-r)"/>
+              <text x="8" y="80" font-size="12" fill="#8A2222" font-weight="500">F</text>
+              <!-- right force arrow -->
+              <line x1="260" y1="85" x2="212" y2="85" stroke="#8A2222" stroke-width="2" marker-end="url(#arr-l)"/>
+              <text x="265" y="89" font-size="12" fill="#8A2222" font-weight="500">F</text>
+              <!-- area dimension -->
+              <line x1="70" y1="130" x2="210" y2="130" stroke="#6B6760" stroke-width="0.8" stroke-dasharray="3,2"/>
+              <line x1="70" y1="127" x2="70" y2="133" stroke="#6B6760" stroke-width="1"/>
+              <line x1="210" y1="127" x2="210" y2="133" stroke="#6B6760" stroke-width="1"/>
+              <text x="140" y="143" font-size="10" fill="#6B6760" text-anchor="middle">A = kesit alanı (mm²)</text>
+              <!-- sigma annotation -->
+              <line x1="140" y1="50" x2="140" y2="38" stroke="#185FA5" stroke-width="1.5" marker-end="url(#arr-up)"/>
+              <defs><marker id="arr-up" markerWidth="6" markerHeight="6" refX="3" refY="5" orient="auto"><polygon points="0,6 3,0 6,6" fill="#185FA5"/></marker></defs>
+              <text x="146" y="36" font-size="10" fill="#185FA5">σ</text>
+              <!-- formula label in bar -->
+              <text x="140" y="90" font-size="13" fill="#1D6348" text-anchor="middle" font-weight="500">σ = F / A</text>
+              <text x="140" y="106" font-size="10" fill="#1D6348" text-anchor="middle" opacity="0.7">[ N / mm² = MPa ]</text>
+            </svg>
+          </div>
+          <div class="unit-table">
+            <div class="unit-table-title">Sembol açıklamaları</div>
+            <div class="unit-row"><span class="unit-sym">F</span><span class="unit-desc">Eksenel kuvvet (çekme +, basma −) <span class="unit-unit">[N]</span></span></div>
+            <div class="unit-row"><span class="unit-sym">A</span><span class="unit-desc">Kesit alanı <span class="unit-unit">[mm²]</span></span></div>
+            <div class="unit-row"><span class="unit-sym">σ</span><span class="unit-desc">Normal gerilme <span class="unit-unit">[MPa = N/mm²]</span></span></div>
+            <div class="unit-row"><span class="unit-sym">Fy</span><span class="unit-desc">Akma dayanımı (malzeme) <span class="unit-unit">[MPa]</span></span></div>
+            <div class="unit-row"><span class="unit-sym">SF</span><span class="unit-desc">Güvenlik katsayısı <span class="unit-unit">[boyutsuz]</span></span></div>
+          </div>
+        </div>
+        <!-- results -->
+        <div>
+          <div class="result-box" id="cb-result">
+            <div class="result-header">Hesap Sonuçları</div>
+            <div class="result-empty">Parametreleri girip Hesapla'ya tıklayın.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- THEORY: ÇEKME/BASMA -->
+      <div class="theory-wrap">
+        <button class="theory-toggle" onclick="toggleTheory(this)">
+          <span>Teorik Bilgi — Çekme / Basma Gerilmesi</span>
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 11L2 5h12z"/></svg>
+        </button>
+        <div class="theory-body">
+          <div class="th-section">
+            <div class="th-h">Temel Kavram</div>
+            <div class="th-p">Bir çubuk veya makine elemanı eksenine paralel bir F kuvveti taşıdığında kesit boyunca düzgün dağılan bir <em>normal gerilme</em> oluşur. Bu gerilme, kuvvetin kesit alanına oranıdır:</div>
+            <span class="th-formula">σ = F / A</span>
+            <div class="th-p">Gerilme birimi <strong>Pa = N/m²</strong>, mühendislik uygulamalarında ise <strong>MPa = N/mm²</strong> kullanılır. Çekme gerilmesi pozitif (+), basma gerilmesi negatif (−) kabul edilir.</div>
+          </div>
+          <div class="th-section">
+            <div class="th-h">Hooke Yasası ve Elastik Davranış</div>
+            <div class="th-p">Malzeme akma sınırının altında kaldığı sürece gerilme ile birim şekil değişimi (strain) doğrusal orantılıdır — bu Hooke Yasası'nın ifadesidir:</div>
+            <span class="th-formula">σ = E · ε</span>
+            <div class="th-p">Burada E = elastisite modülü (Young modülü), ε = ΔL/L birim uzamadır. Çelik için E ≈ 200–210 GPa, alüminyum için ≈ 69–72 GPa. Uzama miktarı: δ = FL/(AE). Bu bağıntı Beer &amp; Johnston'ın Mechanics of Materials eserinin temel konusudur.</div>
+          </div>
+          <div class="th-section">
+            <div class="th-h">Güvenlik Katsayısı ve İzin Verilen Gerilme</div>
+            <div class="th-p">Tasarımda, malzemenin akma dayanımı Fy bir güvenlik katsayısı SF ile bölünerek izin verilen gerilme belirlenir:</div>
+            <span class="th-formula">σ_izin = Fy / SF</span>
+            <div class="th-p">EN 1993-1-1 (Eurocode 3) yapısal çelik için SF = γ_M0 = 1.00 ile γ_M2 = 1.25 arasını önerir; ASME BPVC Sec. VIII basınçlı kaplar için 1.5–3.0 arası değerler kullanır. Shigley's Mechanical Engineering Design, Bölüm 5'te güvenlik katsayısı seçimini belirsizlik kaynakları (yük, malzeme, geometri, analiz) açısından kapsamlı ele alır.</div>
+            <div class="th-warn">Kritik uyarı: Statik yüklerde Fy kullanılır. Dinamik / çevrimsel yüklerde yorulma analizi zorunludur; σ &lt; σ_izin tek başına yetmez.</div>
+          </div>
+          <div class="th-section">
+            <div class="th-h">Gerilme Yığılması (Stress Concentration)</div>
+            <div class="th-p">Delik, çentik veya kademeli kesit değişimi gibi geometrik süreksizliklerde yerel gerilme nominal değerinin çok üstüne çıkar. Bu artış gerilme yığılma katsayısı K_t ile ifade edilir:</div>
+            <span class="th-formula">σ_maks = K_t · σ_nom</span>
+            <div class="th-p">K_t değerleri Shigley's Appendix A-14 ve Peterson's Stress Concentration Factors (Pilkey &amp; Pilkey, 2008) tablolarından elde edilir. Sünek malzemelerde statik yük altında plastik yeniden dağılım nedeniyle K_t tasarımda genellikle göz ardı edilir; ancak yorulma hesabında K_f olarak mutlaka dikkate alınmalıdır.</div>
+          </div>
+          <div class="ref-list">
+            <div class="ref-title">Kaynaklar</div>
+            <div class="ref-item"><span class="ref-num">[1]</span>Shigley, J.E., Mischke, C.R., Budynas, R.G. — <em>Shigley's Mechanical Engineering Design</em>, 10. baskı, McGraw-Hill, 2015. Bölüm 2 (Gerilme-Şekil Değişimi), Bölüm 3 (Yük ve Gerilme Analizi).</div>
+            <div class="ref-item"><span class="ref-num">[2]</span>Beer, F.P., Johnston, E.R., DeWolf, J.T., Mazurek, D.F. — <em>Mechanics of Materials</em>, 7. baskı, McGraw-Hill, 2015. Bölüm 1 (Gerilme), Bölüm 2 (Şekil Değişimi).</div>
+            <div class="ref-item"><span class="ref-num">[3]</span>Hibbeler, R.C. — <em>Mechanics of Materials</em>, 10. baskı, Pearson, 2017. Bölüm 1.</div>
+            <div class="ref-item"><span class="ref-num">[4]</span>EN 1993-1-1:2005 — Eurocode 3: Design of Steel Structures, Part 1-1. §6.2.3–6.2.4.</div>
+            <div class="ref-item"><span class="ref-num">[5]</span>Pilkey, W.D., Pilkey, D.F. — <em>Peterson's Stress Concentration Factors</em>, 3. baskı, Wiley, 2008.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════ EĞİLME & KESME -->
+    <div class="panel" id="panel-egilme">
+      <div class="panel-title">Eğilme &amp; Kesme Gerilmesi</div>
+      <div class="panel-desc">Von Mises eşdeğer gerilme ile birleşik yük kontrolü</div>
+      <div class="formula-strip">
+        <span class="fs-item"><span class="fs-sym">σ_b</span> = M·c / I</span><span class="fs-sep">·</span>
+        <span class="fs-item"><span class="fs-sym">τ</span> = V / A_w</span><span class="fs-sep">·</span>
+        <span class="fs-item"><span class="fs-sym">σ_vm</span> = √(σ²+3τ²)</span><span class="fs-sep">·</span>
+        <span class="fs-item"><span class="fs-sym">Kontrol:</span> σ_vm ≤ Fy/SF</span>
+        <span class="fs-ref">von Mises kriteri / EN 1993-1-1 §6.2.1</span>
+      </div>
+      <div class="pgrid">
+        <div class="card">
+          <div class="card-title">Parametreler</div>
+          <div class="field"><label>Eğilme momenti M</label><input type="number" id="eg-M" value="500000"/><div class="unit-hint">N·mm</div></div>
+          <div class="field"><label>Kesme kuvveti V</label><input type="number" id="eg-V" value="5000"/><div class="unit-hint">N</div></div>
+          <div class="field"><label>Atalet momenti I</label><input type="number" id="eg-I" value="833333"/><div class="unit-hint">mm⁴ — Dikdörtgen: bh³/12</div></div>
+          <div class="field"><label>Tarafsız eksen mesafesi c</label><input type="number" id="eg-c" value="50"/><div class="unit-hint">mm</div></div>
+          <div class="field"><label>Kesme alanı A_w</label><input type="number" id="eg-Aw" value="400"/><div class="unit-hint">mm²</div></div>
+          <div class="field"><label>Malzeme</label>
+            <select id="eg-mat">
+              <option value="235">S235 — Fy=235 MPa</option>
+              <option value="355">S355 — Fy=355 MPa</option>
+              <option value="620">42CrMo4 (QT)</option>
+              <option value="1000">Inconel 718</option>
+            </select>
+          </div>
+          <div class="field"><label>Güvenlik katsayısı (SF)</label><input type="number" id="eg-sf" value="1.5" step="0.1"/></div>
+          <button class="calc-btn" onclick="calcEgilme()">Hesapla</button>
+        </div>
+        <div class="vis-card">
+          <div class="vis-svg-wrap">
+            <svg viewBox="0 0 280 190" width="280" height="190" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans,sans-serif">
+              <text x="140" y="14" font-size="10" fill="#9B9790" text-anchor="middle">Eğilme + kesme yükü altında kiriş</text>
+              <!-- beam -->
+              <rect x="18" y="78" width="244" height="40" rx="3" fill="#E8F4EF" stroke="#1D6348" stroke-width="1.5"/>
+              <!-- neutral axis -->
+              <line x1="18" y1="98" x2="262" y2="98" stroke="#1D6348" stroke-width="1" stroke-dasharray="5,3"/>
+              <text x="20" y="95" font-size="8" fill="#1D6348">N.A.</text>
+              <!-- left pin support -->
+              <polygon points="38,118 28,136 48,136" fill="#9B9790"/>
+              <line x1="24" y1="137" x2="52" y2="137" stroke="#9B9790" stroke-width="2"/>
+              <!-- right roller support -->
+              <polygon points="242,118 232,136 252,136" fill="#9B9790"/>
+              <circle cx="236" cy="139" r="3" fill="none" stroke="#9B9790" stroke-width="1.5"/>
+              <circle cx="248" cy="139" r="3" fill="none" stroke="#9B9790" stroke-width="1.5"/>
+              <line x1="228" y1="143" x2="256" y2="143" stroke="#9B9790" stroke-width="1.5"/>
+              <!-- vertical load V -->
+              <defs><marker id="dn" markerWidth="6" markerHeight="6" refX="3" refY="6" orient="auto"><polygon points="0,0 6,0 3,6" fill="#8A2222"/></marker></defs>
+              <line x1="140" y1="48" x2="140" y2="76" stroke="#8A2222" stroke-width="2" marker-end="url(#dn)"/>
+              <text x="146" y="60" font-size="11" fill="#8A2222" font-weight="500">V</text>
+              <!-- moment arc -->
+              <path d="M 96 56 A 26 26 0 0 1 122 42" stroke="#185FA5" stroke-width="1.8" fill="none"/>
+              <polygon points="122,42 114,46 116,54" fill="#185FA5"/>
+              <text x="78" y="54" font-size="11" fill="#185FA5" font-weight="500">M</text>
+              <!-- c dimension -->
+              <line x1="268" y1="78" x2="268" y2="98" stroke="#6B6760" stroke-width="0.8"/>
+              <line x1="265" y1="78" x2="271" y2="78" stroke="#6B6760" stroke-width="1"/>
+              <line x1="265" y1="98" x2="271" y2="98" stroke="#6B6760" stroke-width="1"/>
+              <text x="273" y="92" font-size="10" fill="#6B6760">c</text>
+              <!-- bending stress distribution -->
+              <line x1="46" y1="78" x2="62" y2="78" stroke="#185FA5" stroke-width="1.2"/>
+              <polygon points="46,78 53,74 53,82" fill="#185FA5"/>
+              <line x1="46" y1="118" x2="62" y2="118" stroke="#8A5C1A" stroke-width="1.2"/>
+              <polygon points="62,118 55,114 55,122" fill="#8A5C1A"/>
+              <text x="14" y="74" font-size="9" fill="#185FA5">+σ</text>
+              <text x="14" y="122" font-size="9" fill="#8A5C1A">-σ</text>
+              <!-- sigma_vm label -->
+              <text x="140" y="164" font-size="10" fill="#1D6348" text-anchor="middle" font-weight="500">σ_vm = √(σ_b² + 3τ²)</text>
+            </svg>
+          </div>
+          <div class="unit-table">
+            <div class="unit-table-title">Sembol açıklamaları</div>
+            <div class="unit-row"><span class="unit-sym">M</span><span class="unit-desc">Eğilme momenti <span class="unit-unit">[N·mm]</span></span></div>
+            <div class="unit-row"><span class="unit-sym">V</span><span class="unit-desc">Kesme kuvveti <span class="unit-unit">[N]</span></span></div>
+            <div class="unit-row"><span class="unit-sym">I</span><span class="unit-desc">Atalet momenti (kesit) <span class="unit-unit">[mm⁴]</span></span></div>
+            <div class="unit-row"><span class="unit-sym">c</span><span class="unit-desc">Tarafsız eksenden en uzak fiber <span class="unit-unit">[mm]</span></span></div>
+            <div class="unit-row"><span class="unit-sym">A_w</span><span class="unit-desc">Kesme alanı (gövde/web) <span class="unit-unit">[mm²]</span></span></div>
+            <div class="unit-row"><span class="unit-sym">σ_vm</span><span class="unit-desc">Von Mises eşdeğer gerilme <span class="unit-unit">[MPa]</span></span></div>
+          </div>
+        </div>
+        <div>
+          <div class="result-box" id="eg-result">
+            <div class="result-header">Hesap Sonuçları</div>
+            <div class="result-empty">Parametreleri girip Hesapla'ya tıklayın.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- THEORY: EĞİLME & KESME -->
+      <div class="theory-wrap">
+        <button class="theory-toggle" onclick="toggleTheory(this)">
+          <span>Teorik Bilgi — Eğilme &amp; Kesme Gerilmesi</span>
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 11L2 5h12z"/></svg>
+        </button>
+        <div class="theory-body">
+          <div class="th-section">
+            <div class="th-h">Euler-Bernoulli Kiriş Teorisi</div>
+            <div class="th-p">Kirişlerde eğilme gerilmesi, kesit boyunca doğrusal değişir; tarafsız eksende sıfır, en uzak fiberde maksimum olur. Bu dağılım Euler-Bernoulli hipotezi ile modellenir:</div>
+            <span class="th-formula">σ_b = M · c / I</span>
+            <div class="th-p">Burada M = eğilme momenti, c = tarafsız eksenden en uzak fibere olan mesafe, I = kesit atalet momentidir. Dikdörtgen kesit için I = bh³/12, dairesel kesit için I = πd⁴/64. Bu teori, kesit boyutlarının kiriş uzunluğuna oranla küçük olduğu (ince kiriş) durumda geçerlidir.</div>
+          </div>
+          <div class="th-section">
+            <div class="th-h">Kesme Gerilmesi</div>
+            <div class="th-p">Enine yük taşıyan kirişlerde kesme kuvveti V, gövde (web) alanı üzerinde kayma gerilmesi yaratır. Basitleştirilmiş ortalama formülasyonu:</div>
+            <span class="th-formula">τ = V / A_w</span>
+            <div class="th-p">Daha kesin dağılım için Jourawski formülü kullanılır: τ = VQ/(Ib), burada Q = tarafsız eksenin üzerindeki alanın statik momenti, b = ilgili konumdaki kesit genişliğidir. I-profillerde maksimum kesme gerilmesi gövde ortasında oluşur.</div>
+          </div>
+          <div class="th-section">
+            <div class="th-h">Von Mises Eşdeğer Gerilme Kriteri</div>
+            <div class="th-p">Aynı noktada hem eğilme (normal) hem de kesme gerilmesi varsa, bu iki bileşen Von Mises kriteri ile tek bir eşdeğer gerilmede birleştirilir:</div>
+            <span class="th-formula">σ_vm = √(σ_b² + 3τ²)</span>
+            <div class="th-p">Bu kriter, sünek malzemelerin (çelik, alüminyum) akmasını öngörmede deneysel olarak doğrulanmıştır. Shigley's Bölüm 5.2 ve Norton Bölüm 5.4'te ayrıntılı olarak ele alınır. Tasarım koşulu: σ_vm ≤ Fy/SF.</div>
+            <div class="th-info">İpucu: Kesme gerilmesi eğilme gerilmesinden 3× daha az etkilidir. τ = 0.1·σ_b ise Von Mises değeri neredeyse değişmez; ancak τ &gt; 0.3·σ_b olduğunda göz ardı edilmemelidir.</div>
+          </div>
+          <div class="th-section">
+            <div class="th-h">Tresca Kriteri (Alternatif)</div>
+            <div class="th-p">Maksimum kayma gerilmesi kriteri olarak da bilinen Tresca, Von Mises'e kıyasla %15 daha muhafazakârdır:</div>
+            <span class="th-formula">τ_max = √((σ/2)² + τ²) ≤ Fy/(2·SF)</span>
+            <div class="th-p">Basınçlı kap tasarımında (ASME BPVC Sec. III) ve nükleer uygulamalarda Tresca kriteri tercih edilir.</div>
+          </div>
+          <div class="ref-list">
+            <div class="ref-title">Kaynaklar</div>
+            <div class="ref-item"><span class="ref-num">[1]</span>Shigley, J.E. et al. — <em>Shigley's Mechanical Engineering Design</em>, 10. baskı, McGraw-Hill, 2015. Bölüm 3 (Yük ve Gerilme), Bölüm 5 (Statik Dayanım Analizi).</div>
+            <div class="ref-item"><span class="ref-num">[2]</span>Beer, F.P. &amp; Johnston, E.R. — <em>Mechanics of Materials</em>, 7. baskı, McGraw-Hill, 2015. Bölüm 4 (Saf Eğilme), Bölüm 6 (Kirişlerde Kesme).</div>
+            <div class="ref-item"><span class="ref-num">[3]</span>Norton, R.L. — <em>Machine Design: An Integrated Approach</em>, 5. baskı, Pearson, 2014. Bölüm 4 (Gerilme, Şekil Değişimi, Enerji), Bölüm 5 (Statik Dayanım).</div>
+            <div class="ref-item"><span class="ref-num">[4]</span>Roark, R.J., Young, W.C., Budynas, R.G. — <em>Roark's Formulas for Stress and Strain</em>, 8. baskı, McGraw-Hill, 2011. Tablo 8 (Kiriş formülleri).</div>
+            <div class="ref-item"><span class="ref-num">[5]</span>EN 1993-1-1:2005 — Eurocode 3. §6.2.5 (Moment), §6.2.6 (Kesme), §6.2.1 (Genel).</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════ BURULMA -->
+    <div class="panel" id="panel-burulma">
+      <div class="panel-title">Burulma — Mil Hesabı</div>
+      <div class="panel-desc">Dairesel kesitli miller için kayma gerilmesi ve burulma açısı</div>
+      <div class="formula-strip">
+        <span class="fs-item"><span class="fs-sym">τ</span> = 16T / (π·d³)</span><span class="fs-sep">·</span>
+        <span class="fs-item"><span class="fs-sym">φ</span> = 32TL / (π·G·d⁴)</span><span class="fs-sep">·</span>
+        <span class="fs-item"><span class="fs-sym">J</span> = π·d⁴/32</span><span class="fs-sep">·</span>
+        <span class="fs-item"><span class="fs-sym">Kontrol:</span> τ ≤ τ_nom/SF</span>
+        <span class="fs-ref">Saint-Venant burulma teorisi</span>
+      </div>
+      <div class="pgrid">
+        <div class="card">
+          <div class="card-title">Parametreler</div>
+          <div class="field"><label>Tork T</label><input type="number" id="bur-T" value="200000"/><div class="unit-hint">N·mm</div></div>
+          <div class="field"><label>Mil çapı d</label><input type="number" id="bur-d" value="40"/><div class="unit-hint">mm — dolu dairesel kesit</div></div>
+          <div class="field"><label>Mil uzunluğu L</label><input type="number" id="bur-L" value="500"/><div class="unit-hint">mm</div></div>
+          <div class="field"><label>Kayma modülü G</label><input type="number" id="bur-G" value="80000"/><div class="unit-hint">MPa — Çelik ≈ 80 000</div></div>
+          <div class="field"><label>Malzeme</label>
+            <select id="bur-mat">
+              <option value="235,145">S235 — τ_izin ≈ 145 MPa</option>
+              <option value="355,205">S355 — τ_izin ≈ 205 MPa</option>
+              <option value="620,360">42CrMo4 (QT)</option>
+              <option value="1000,580">Inconel 718</option>
+              <option value="503,290">Al 7075-T6</option>
+            </select>
+          </div>
+          <div class="field"><label>Güvenlik katsayısı (SF)</label><input type="number" id="bur-sf" value="2.0" step="0.1"/></div>
+          <button class="calc-btn" onclick="calcBurulma()">Hesapla</button>
+        </div>
+        <div class="vis-card">
+          <div class="vis-svg-wrap">
+            <svg viewBox="0 0 280 190" width="280" height="190" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans,sans-serif">
+              <text x="140" y="14" font-size="10" fill="#9B9790" text-anchor="middle">Dolu dairesel mil — tork altında</text>
+              <!-- shaft body -->
+              <rect x="45" y="76" width="190" height="48" rx="3" fill="#E8F4EF" stroke="#1D6348" stroke-width="1.5"/>
+              <!-- left ellipse -->
+              <ellipse cx="45" cy="100" rx="11" ry="24" fill="#C8E6D8" stroke="#1D6348" stroke-width="1.5"/>
+              <!-- right ellipse -->
+              <ellipse cx="235" cy="100" rx="11" ry="24" fill="#C8E6D8" stroke="#1D6348" stroke-width="1.5"/>
+              <!-- center axis -->
+              <line x1="30" y1="100" x2="250" y2="100" stroke="#1D6348" stroke-width="0.8" stroke-dasharray="6,3"/>
+              <!-- torque left -->
+              <path d="M 24 84 A 20 20 0 0 0 24 116" stroke="#8A2222" stroke-width="2" fill="none"/>
+              <polygon points="24,116 19,108 29,108" fill="#8A2222"/>
+              <text x="2" y="104" font-size="12" fill="#8A2222" font-weight="500">T</text>
+              <!-- torque right -->
+              <path d="M 256 116 A 20 20 0 0 0 256 84" stroke="#8A2222" stroke-width="2" fill="none"/>
+              <polygon points="256,84 251,92 261,92" fill="#8A2222"/>
+              <text x="260" y="100" font-size="12" fill="#8A2222" font-weight="500">T</text>
+              <!-- d dimension -->
+              <line x1="14" y1="76" x2="14" y2="124" stroke="#6B6760" stroke-width="0.8"/>
+              <line x1="11" y1="76" x2="17" y2="76" stroke="#6B6760" stroke-width="1"/>
+              <line x1="11" y1="124" x2="17" y2="124" stroke="#6B6760" stroke-width="1"/>
+              <text x="2" y="103" font-size="10" fill="#6B6760">d</text>
+              <!-- L dimension -->
+              <line x1="45" y1="144" x2="235" y2="144" stroke="#6B6760" stroke-width="0.8" stroke-dasharray="3,2"/>
+              <line x1="45" y1="140" x2="45" y2="148" stroke="#6B6760" stroke-width="1"/>
+              <line x1="235" y1="140" x2="235" y2="148" stroke="#6B6760" stroke-width="1"/>
+              <text x="140" y="157" font-size="10" fill="#6B6760" text-anchor="middle">L</text>
+              <!-- tau max on surface -->
+              <defs><marker id="tarr" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><polygon points="0,0 6,3 0,6" fill="#185FA5"/></marker></defs>
+              <line x1="140" y1="76" x2="165" y2="76" stroke="#185FA5" stroke-width="1.5" marker-end="url(#tarr)"/>
+              <text x="167" y="80" font-size="9" fill="#185FA5">τ_max (yüzeyde)</text>
+              <!-- phi label -->
+              <text x="140" y="176" font-size="10" fill="#1D6348" text-anchor="middle" font-weight="500">φ = burulma açısı [°]</text>
+            </svg>
+          </div>
+          <div class="unit-table">
+            <div class="unit-table-title">Sembol açıklamaları</div>
+            <div class="unit-row"><span class="unit-sym">T</span><span class="unit-desc">Burulma momenti (tork) <span class="unit-unit">[N·mm]</span></span></div>
+            <div class="unit-row"><span class="unit-sym">d</span><span class="unit-desc">Mil çapı (dolu kesit) <span class="unit-unit">[mm]</span></span></div>
+            <div class="unit-row"><span class="unit-sym">L</span><span class="unit-desc">Mil uzunluğu <span class="unit-unit">[mm]</span></span></div>
+            <div class="unit-row"><span class="unit-sym">G</span><span class="unit-desc">Kayma elastisite modülü <span class="unit-unit">[MPa]</span></span></div>
+            <div class="unit-row"><span class="unit-sym">J</span><span class="unit-desc">Kutupsal atalet momenti π·d⁴/32 <span class="unit-unit">[mm⁴]</span></span></div>
+            <div class="unit-row"><span class="unit-sym">τ</span><span class="unit-desc">Kayma gerilmesi (yüzeyde maks.) <span class="unit-unit">[MPa]</span></span></div>
+            <div class="unit-row"><span class="unit-sym">φ</span><span class="unit-desc">Burulma açısı <span class="unit-unit">[°]</span></span></div>
+          </div>
+        </div>
+        <div>
+          <div class="result-box" id="bur-result">
+            <div class="result-header">Hesap Sonuçları</div>
+            <div class="result-empty">Parametreleri girip Hesapla'ya tıklayın.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- THEORY: BURULMA -->
+      <div class="theory-wrap">
+        <button class="theory-toggle" onclick="toggleTheory(this)">
+          <span>Teorik Bilgi — Burulma &amp; Mil Hesabı</span>
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 11L2 5h12z"/></svg>
+        </button>
+        <div class="theory-body">
+          <div class="th-section">
+            <div class="th-h">Saint-Venant Burulma Teorisi</div>
+            <div class="th-p">Dairesel kesitli bir mil T torku ile yüklendiğinde her kesit rijit bir disk gibi döner; boyuna lifler eğilmez. Bu özel durum Saint-Venant'ın kayma gerilmesi dağılımını basitleştirir. Yüzeyde (r = d/2) maksimum kayma gerilmesi oluşur:</div>
+            <span class="th-formula">τ_max = T·c / J = 16T / (π·d³)</span>
+            <div class="th-p">Burada J = π·d⁴/32 kutupsal atalet momentidir. İçi boş mil için: J = π(d_o⁴ − d_i⁴)/32. Tarafsız eksene (mil merkezi) doğru gerilme doğrusal azalır, merkezde sıfır olur. Bu dağılım Beer &amp; Johnston Bölüm 3, Shigley's Bölüm 3 ve Norton Bölüm 4'te kapsamlı şekilde işlenir.</div>
+          </div>
+          <div class="th-section">
+            <div class="th-h">Burulma Açısı (Twist Angle)</div>
+            <div class="th-p">L uzunluğundaki bir milin iki ucu arasındaki bağıl dönme açısı:</div>
+            <span class="th-formula">φ = T·L / (G·J) = 32·T·L / (π·G·d⁴)</span>
+            <div class="th-p">G = kayma modülü (çelik ≈ 80 GPa, alüminyum ≈ 26 GPa, titanyum ≈ 44 GPa). Burulma açısı rijitlik kriteri için önemlidir; hassas şanzıman ve takım tezgâhı millerinde izin verilen açı genellikle 0.25°/m ile sınırlandırılır (Shigley's §17-1).</div>
+          </div>
+          <div class="th-section">
+            <div class="th-h">Güvenlik Kriteri</div>
+            <div class="th-p">Sünek malzemelerde kayma akması, Von Mises kriteri ile normal gerilme akma sınırına bağlanır:</div>
+            <span class="th-formula">τ_izin = Ssy / SF ≈ 0.577·Fy / SF</span>
+            <div class="th-p">Tresca kriterine göre: τ_izin ≈ 0.5·Fy/SF. ASME B106.1M mil tasarım standardı, güvenlik katsayısı ve yük kombinasyonlarını ayrıntılı ele alır.</div>
+            <div class="th-warn">Gerçek millerde genellikle burulma + eğilme birlikte bulunur. Shigley's Bölüm 6 ve 7 kapsamlı mil tasarımı için birleşik yük analizi, yorulma ve kritik devir (kritik hız) hesabını içerir.</div>
+          </div>
+          <div class="th-section">
+            <div class="th-h">Kesit Karşılaştırması</div>
+            <div class="th-p">Aynı ağırlık için içi boş mil, dolu mile göre çok daha yüksek J değeri sunar — dolayısıyla aynı τ için daha yüksek tork kapasitesi. Bu nedenle otomobil tahrik milleri, helikopter şaftları ve bisiklet göbekleri içi boş tasarlanır. Kesit verimliliği: J/A oranı maksimuma çekilmek istenir.</div>
+          </div>
+          <div class="ref-list">
+            <div class="ref-title">Kaynaklar</div>
+            <div class="ref-item"><span class="ref-num">[1]</span>Shigley, J.E. et al. — <em>Shigley's Mechanical Engineering Design</em>, 10. baskı, McGraw-Hill, 2015. Bölüm 3-12 (Burulma), Bölüm 7 (Mil ve Mil Aksesuarları Tasarımı).</div>
+            <div class="ref-item"><span class="ref-num">[2]</span>Beer, F.P. &amp; Johnston, E.R. — <em>Mechanics of Materials</em>, 7. baskı. Bölüm 3 (Dairesel Millerde Tork).</div>
+            <div class="ref-item"><span class="ref-num">[3]</span>Norton, R.L. — <em>Machine Design</em>, 5. baskı. Bölüm 4-9 (Burulma Gerilmesi), Bölüm 10 (Mil Tasarımı).</div>
+            <div class="ref-item"><span class="ref-num">[4]</span>Roark, R.J. et al. — <em>Roark's Formulas for Stress and Strain</em>, 8. baskı. Tablo 10 (Burulma).</div>
+            <div class="ref-item"><span class="ref-num">[5]</span>ASME B106.1M-1985 — Design of Transmission Shafting.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════ YORULMA -->
+    <div class="panel" id="panel-yorulma">
+      <div class="panel-title">Yorulma &amp; Ömür Tahmini</div>
+      <div class="panel-desc">Modified Goodman kriteri ile yorulma güvenlik analizi</div>
+      <div class="formula-strip">
+        <span class="fs-item"><span class="fs-sym">Se'</span> = Ka·Kb·Se</span><span class="fs-sep">·</span>
+        <span class="fs-item"><span class="fs-sym">σ_a</span> = (σmax−σmin)/2</span><span class="fs-sep">·</span>
+        <span class="fs-item"><span class="fs-sym">σ_m</span> = (σmax+σmin)/2</span><span class="fs-sep">·</span>
+        <span class="fs-item"><span class="fs-sym">1/SF</span> = Kf·σa/Se' + σm/Sy</span>
+        <span class="fs-ref">Modified Goodman — Shigley's §6-14</span>
+      </div>
+      <div class="pgrid">
+        <div class="card">
+          <div class="card-title">Yük &amp; Malzeme</div>
+          <div class="field"><label>σ_max — maksimum gerilme</label><input type="number" id="yor-smax" value="300"/><div class="unit-hint">MPa</div></div>
+          <div class="field"><label>σ_min — minimum gerilme</label><input type="number" id="yor-smin" value="-100"/><div class="unit-hint">MPa — basma için negatif girin</div></div>
+          <div class="divider"></div>
+          <div class="field"><label>Yorulma sınırı Se</label><input type="number" id="yor-Se" value="200"/><div class="unit-hint">MPa — Çelik ≈ 0.5·Su</div></div>
+          <div class="field"><label>Akma dayanımı Sy</label><input type="number" id="yor-Sy" value="355"/><div class="unit-hint">MPa</div></div>
+          <div class="divider"></div>
+          <div class="field"><label>Yüzey katsayısı Ka</label><input type="number" id="yor-Ka" value="0.85" step="0.01"/><div class="unit-hint">İşlenmiş ≈ 0.85 · Taşlanmış ≈ 1.0</div></div>
+          <div class="field"><label>Boyut katsayısı Kb</label><input type="number" id="yor-Kb" value="0.9" step="0.01"/><div class="unit-hint">d&lt;50 mm ≈ 0.85–0.96</div></div>
+          <div class="field"><label>Gerilme yığılma Kf</label><input type="number" id="yor-Kf" value="1.5" step="0.1"/><div class="unit-hint">Düz=1.0 · Keskin çentik ≈ 3.0</div></div>
+          <button class="calc-btn" onclick="calcYorulma()">Hesapla (Goodman)</button>
+        </div>
+        <div class="vis-card">
+          <div class="vis-svg-wrap">
+            <svg viewBox="0 0 280 195" width="280" height="195" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans,sans-serif">
+              <text x="140" y="13" font-size="10" fill="#9B9790" text-anchor="middle">Modified Goodman diyagramı</text>
+              <!-- axes -->
+              <line x1="36" y1="155" x2="240" y2="155" stroke="#CCC8BF" stroke-width="1.2"/>
+              <line x1="36" y1="22" x2="36" y2="157" stroke="#CCC8BF" stroke-width="1.2"/>
+              <!-- axis arrows -->
+              <polygon points="240,155 233,151 233,159" fill="#CCC8BF"/>
+              <polygon points="36,22 32,29 40,29" fill="#CCC8BF"/>
+              <!-- axis labels -->
+              <text x="242" y="159" font-size="9" fill="#9B9790">σ_m →</text>
+              <text x="10" y="20" font-size="9" fill="#9B9790">σ_a</text>
+              <!-- Goodman line -->
+              <line x1="36" y1="52" x2="196" y2="155" stroke="#1D6348" stroke-width="2"/>
+              <!-- Se' on y -->
+              <circle cx="36" cy="52" r="3.5" fill="#1D6348"/>
+              <line x1="32" y1="52" x2="36" y2="52" stroke="#1D6348" stroke-width="1"/>
+              <text x="3" y="55" font-size="9" fill="#1D6348">Se'</text>
+              <!-- Sy on x -->
+              <circle cx="196" cy="155" r="3.5" fill="#8A2222"/>
+              <text x="188" y="167" font-size="9" fill="#8A2222">Sy</text>
+              <!-- operating point -->
+              <circle cx="118" cy="98" r="5.5" fill="#185FA5"/>
+              <text x="125" y="94" font-size="9" fill="#185FA5">Çalışma noktası</text>
+              <!-- dashed lines to axes -->
+              <line x1="36" y1="98" x2="116" y2="98" stroke="#185FA5" stroke-width="0.8" stroke-dasharray="3,2"/>
+              <line x1="118" y1="100" x2="118" y2="153" stroke="#185FA5" stroke-width="0.8" stroke-dasharray="3,2"/>
+              <text x="38" y="112" font-size="9" fill="#185FA5">σ_a</text>
+              <text x="120" y="150" font-size="9" fill="#185FA5">σ_m</text>
+              <!-- zone labels -->
+              <text x="60" y="138" font-size="9" fill="#1D6348" opacity="0.75">GÜVENLİ</text>
+              <text x="162" y="82" font-size="9" fill="#8A2222" opacity="0.75">RİSKLİ</text>
+              <!-- sine wave -->
+              <path d="M 36 182 Q 57 170 79 182 Q 101 194 122 182 Q 143 170 165 182 Q 187 194 208 182" stroke="#185FA5" stroke-width="1.5" fill="none"/>
+              <line x1="36" y1="182" x2="210" y2="182" stroke="#CCC8BF" stroke-width="0.6" stroke-dasharray="2,2"/>
+              <text x="36" y="178" font-size="8" fill="#9B9790">σ_max</text>
+              <text x="36" y="192" font-size="8" fill="#9B9790">σ_min</text>
+            </svg>
+          </div>
+          <div class="unit-table">
+            <div class="unit-table-title">Sembol açıklamaları</div>
+            <div class="unit-row"><span class="unit-sym">σ_a</span><span class="unit-desc">Alternatif (değişken) gerilme genliği <span class="unit-unit">[MPa]</span></span></div>
+            <div class="unit-row"><span class="unit-sym">σ_m</span><span class="unit-desc">Ortalama gerilme <span class="unit-unit">[MPa]</span></span></div>
+            <div class="unit-row"><span class="unit-sym">Se</span><span class="unit-desc">Yorulma (endurance) sınırı <span class="unit-unit">[MPa]</span></span></div>
+            <div class="unit-row"><span class="unit-sym">Se'</span><span class="unit-desc">Düzeltilmiş yorulma sınırı = Ka·Kb·Se <span class="unit-unit">[MPa]</span></span></div>
+            <div class="unit-row"><span class="unit-sym">Ka</span><span class="unit-desc">Yüzey işlem katsayısı <span class="unit-unit">[0–1]</span></span></div>
+            <div class="unit-row"><span class="unit-sym">Kb</span><span class="unit-desc">Boyut katsayısı <span class="unit-unit">[0–1]</span></span></div>
+            <div class="unit-row"><span class="unit-sym">Kf</span><span class="unit-desc">Yorulma gerilme yığılma katsayısı <span class="unit-unit">[≥1]</span></span></div>
+          </div>
+        </div>
+        <div>
+          <div class="result-box" id="yor-result">
+            <div class="result-header">Hesap Sonuçları</div>
+            <div class="result-empty">Parametreleri girip Hesapla'ya tıklayın.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- THEORY: YORULMA -->
+      <div class="theory-wrap">
+        <button class="theory-toggle" onclick="toggleTheory(this)">
+          <span>Teorik Bilgi — Yorulma &amp; Ömür Tahmini</span>
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 11L2 5h12z"/></svg>
+        </button>
+        <div class="theory-body">
+          <div class="th-section">
+            <div class="th-h">Yorulma Nedir?</div>
+            <div class="th-p">Yorulma, malzemenin statik dayanımının çok altındaki tekrarlı yükler altında zamanla kırılmasıdır. Wöhler (1850'ler) demiryolu aksları üzerinde sistematik yorulma deneylerini gerçekleştirmiş; gerilme genliği ile ömür arasındaki ilişkiyi (S-N eğrisi) ortaya koymuştur. Mühendislik kırılmalarının %80–95'i yorulma kökenlidir.</div>
+            <div class="th-info">Önemli: Yorulma kırılması önceden belirtisizdir. Statik hesapta "uygun" çıkan bir parça, çevrimsel yükte güvensiz olabilir.</div>
+          </div>
+          <div class="th-section">
+            <div class="th-h">Yorulma Sınırı (Endurance Limit) Se</div>
+            <div class="th-p">Ferritik çelikler için N &gt; 10⁶ çevrimde kırılmaya yol açmayan en yüksek gerilme genliği yorulma sınırı Se'dir. Deneysel tahmin (Shigley's §6-7):</div>
+            <span class="th-formula">Se ≈ 0.5 · Su &nbsp;(Su ≤ 1400 MPa için)</span>
+            <div class="th-p">Alüminyum alaşımları ve bazı çelikler için belirgin bir yorulma sınırı yoktur — S-N eğrisi düşmeye devam eder. Bu malzemelerde N = 5×10⁸ baz alınır (Norton §6-5). Paslanmaz çeliklerde de yorulma sınırı belirginleşmez.</div>
+          </div>
+          <div class="th-section">
+            <div class="th-h">Marin Düzeltme Katsayıları</div>
+            <div class="th-p">Laboratuvar koşullarında belirlenen Se, gerçek parça koşullarına uyarlanmalıdır (Shigley's §6-9):</div>
+            <span class="th-formula">Se' = Ka · Kb · Kc · Kd · Ke · Se</span>
+            <div class="th-p"><strong>Ka</strong> — Yüzey kalitesi (ham döküm: 0.57, işlenmiş: 0.72–0.90, taşlanmış: 1.0) · <strong>Kb</strong> — Boyut (d &lt; 8mm: 1.0; 8–51mm: 0.85–0.96) · <strong>Kc</strong> — Yük türü (eğilme: 1.0; eksenel: 0.85; burulma: 0.59) · <strong>Kd</strong> — Sıcaklık (oda sıcaklığı: 1.0; 550°C: ≈0.50) · <strong>Ke</strong> — Güvenilirlik (90%: 0.897; 99%: 0.814).</div>
+          </div>
+          <div class="th-section">
+            <div class="th-h">Gerilme Yığılması ve Kf</div>
+            <div class="th-p">Yorulmada geometrik süreksizliklerin etkisi K_t ile değil, yorulma gerilme yığılma katsayısı K_f ile ifade edilir:</div>
+            <span class="th-formula">Kf = 1 + q · (Kt − 1)</span>
+            <div class="th-p">q = çentik duyarlılık katsayısı (0–1 arası; yüksek mukavemetli çelikte q ≈ 1.0, sünek düşük karbonlu çelikte q ≈ 0.6). q değerleri Shigley's Şekil 6-20 ve Peterson'dan elde edilir.</div>
+          </div>
+          <div class="th-section">
+            <div class="th-h">Modified Goodman Kriteri</div>
+            <div class="th-p">Ortalama gerilme σ_m ile alternatif gerilme σ_a'nın birleşik etkisi Goodman diyagramı üzerinde değerlendirilir. Güvenlik katsayısı:</div>
+            <span class="th-formula">1/SF = Kf·σ_a / Se' + σ_m / Su</span>
+            <div class="th-p">Shigley's §6-14'teki karşılaştırmaya göre: Goodman kriteri tasarım için pratik ve hafif muhafazakâr; Gerber kriteri deneysel veriye daha yakın; ASME Elliptic kriteri en az muhafazakâr ama doğrulama için kabul görmüş. Tasarımda Goodman veya ASME Elliptic tercih edilir.</div>
+            <div class="th-warn">σ_m negatif (basma) olduğunda Goodman denklemi aşırı muhafazakâr olur. Basma ortalaması yorulmayı azaltır; bu durumda σ_m = 0 alarak hesap yapılması önerilir.</div>
+          </div>
+          <div class="th-section">
+            <div class="th-h">S-N Eğrisi ve Miner Kuralı</div>
+            <div class="th-p">Değişken genlikli yükler için Palmgren-Miner birikimli hasar kuralı kullanılır:</div>
+            <span class="th-formula">D = Σ (n_i / N_i) ≥ 1 → kırılma</span>
+            <div class="th-p">Burada n_i = uygulanan çevrim sayısı, N_i = o gerilme genliğinde ömür. D &lt; 1 tasarım hedefidir. Bu kural Norton Bölüm 6, Shigley's §6-16'da ayrıntılı incelenir.</div>
+          </div>
+          <div class="ref-list">
+            <div class="ref-title">Kaynaklar</div>
+            <div class="ref-item"><span class="ref-num">[1]</span>Shigley, J.E. et al. — <em>Shigley's Mechanical Engineering Design</em>, 10. baskı, McGraw-Hill, 2015. Bölüm 6 (Yorulma — Değişken Yük Altında Dayanım): §6-1'den §6-16'ya kadar.</div>
+            <div class="ref-item"><span class="ref-num">[2]</span>Norton, R.L. — <em>Machine Design: An Integrated Approach</em>, 5. baskı. Bölüm 6 (Yorulma Dayanımı ve S-N Yaklaşımı).</div>
+            <div class="ref-item"><span class="ref-num">[3]</span>Juvinall, R.C. &amp; Marshek, K.M. — <em>Fundamentals of Machine Component Design</em>, 5. baskı, Wiley, 2012. Bölüm 8 (Yorulma).</div>
+            <div class="ref-item"><span class="ref-num">[4]</span>Suresh, S. — <em>Fatigue of Materials</em>, 2. baskı, Cambridge University Press, 1998. Yorulma mekaniğinin kapsamlı teorik kaynağı.</div>
+            <div class="ref-item"><span class="ref-num">[5]</span>ASTM E466 — Standard Practice for Conducting Force-Controlled Constant Amplitude Axial Fatigue Tests of Metallic Materials.</div>
+            <div class="ref-item"><span class="ref-num">[6]</span>Peterson, R.E. — <em>Stress Concentration Factors</em> (Pilkey &amp; Pilkey, 3. baskı, Wiley, 2008). Kf ve Kt değerleri için.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════ MALZEME DB -->
+    <div class="panel" id="panel-malzeme">
+      <div class="panel-title">Malzeme Veritabanı</div>
+      <div class="panel-desc">TS EN / ASME / DIN standartlarına göre mekanik özellikler</div>
+      <div class="card">
+        <div class="mat-table-wrap">
+          <table>
+            <thead><tr>
+              <th>Malzeme</th><th>Standart</th>
+              <th class="r">Fy (MPa)</th><th class="r">Fu (MPa)</th>
+              <th class="r">E (GPa)</th><th class="r">G (GPa)</th>
+              <th class="r">Se (MPa)</th><th class="r">ρ (g/cm³)</th>
+            </tr></thead>
+            <tbody>
+              <tr><td><strong>S235</strong></td><td><span class="mat-badge mat-en">EN 10025</span></td><td class="r">235</td><td class="r">360</td><td class="r">210</td><td class="r">81</td><td class="r">117</td><td class="r">7.85</td></tr>
+              <tr><td><strong>S275</strong></td><td><span class="mat-badge mat-en">EN 10025</span></td><td class="r">275</td><td class="r">430</td><td class="r">210</td><td class="r">81</td><td class="r">138</td><td class="r">7.85</td></tr>
+              <tr><td><strong>S355</strong></td><td><span class="mat-badge mat-en">EN 10025</span> <span class="mat-badge mat-din">DIN</span></td><td class="r">355</td><td class="r">510</td><td class="r">210</td><td class="r">81</td><td class="r">178</td><td class="r">7.85</td></tr>
+              <tr><td><strong>C45 (N)</strong></td><td><span class="mat-badge mat-din">DIN EN 10083</span></td><td class="r">340</td><td class="r">620</td><td class="r">210</td><td class="r">81</td><td class="r">170</td><td class="r">7.85</td></tr>
+              <tr><td><strong>42CrMo4 (QT)</strong></td><td><span class="mat-badge mat-din">DIN EN 10083</span></td><td class="r">620</td><td class="r">860</td><td class="r">210</td><td class="r">80</td><td class="r">310</td><td class="r">7.85</td></tr>
+              <tr><td><strong>100Cr6</strong></td><td><span class="mat-badge mat-din">ISO 683-17</span></td><td class="r">1500</td><td class="r">1900</td><td class="r">210</td><td class="r">80</td><td class="r">—</td><td class="r">7.83</td></tr>
+              <tr><td><strong>AISI 304 / 1.4301</strong></td><td><span class="mat-badge mat-asme">ASME SA-240</span></td><td class="r">276</td><td class="r">620</td><td class="r">193</td><td class="r">74</td><td class="r">138</td><td class="r">7.93</td></tr>
+              <tr><td><strong>AISI 316L / 1.4404</strong></td><td><span class="mat-badge mat-asme">ASME SA-240</span></td><td class="r">170</td><td class="r">485</td><td class="r">193</td><td class="r">74</td><td class="r">120</td><td class="r">7.98</td></tr>
+              <tr><td><strong>Inconel 718</strong></td><td><span class="mat-badge mat-asme">ASME SB-637</span></td><td class="r">1000</td><td class="r">1260</td><td class="r">200</td><td class="r">77</td><td class="r">500</td><td class="r">8.19</td></tr>
+              <tr><td><strong>Waspaloy</strong></td><td><span class="mat-badge mat-asme">ASME SB-637</span></td><td class="r">795</td><td class="r">1275</td><td class="r">213</td><td class="r">80</td><td class="r">—</td><td class="r">8.19</td></tr>
+              <tr><td><strong>Al 6061-T6</strong></td><td><span class="mat-badge mat-en">ISO 6361</span></td><td class="r">276</td><td class="r">310</td><td class="r">69</td><td class="r">26</td><td class="r">96</td><td class="r">2.70</td></tr>
+              <tr><td><strong>Al 7075-T6</strong></td><td><span class="mat-badge mat-en">ISO 6361</span></td><td class="r">503</td><td class="r">572</td><td class="r">72</td><td class="r">27</td><td class="r">159</td><td class="r">2.81</td></tr>
+              <tr><td><strong>Ti-6Al-4V</strong></td><td><span class="mat-badge mat-asme">ASME SB-265</span></td><td class="r">880</td><td class="r">950</td><td class="r">114</td><td class="r">44</td><td class="r">—</td><td class="r">4.43</td></tr>
+              <tr><td><strong>CW614N (Pirinç)</strong></td><td><span class="mat-badge mat-en">EN 12164</span></td><td class="r">310</td><td class="r">400</td><td class="r">100</td><td class="r">37</td><td class="r">—</td><td class="r">8.50</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════ FORMÜL KİTAPLIĞI -->
+    <div class="panel" id="panel-formul">
+      <div class="panel-title">Formül Kitaplığı</div>
+      <div class="panel-desc">Hızlı referans — temel mukavemet formülleri</div>
+      <div class="grid2">
+        <div class="card"><div class="card-title">Normal Gerilmeler</div>
+          <div class="formula-box"><span>σ</span> = F / A &nbsp;(çekme/basma)<br><span>σ_b</span> = M / W_b<br><span>W_b</span> = I / c &nbsp;(direnç momenti)<br><span>I_daire</span> = πd⁴/64<br><span>I_dikdörtgen</span> = bh³/12</div></div>
+        <div class="card"><div class="card-title">Kayma Gerilmeleri</div>
+          <div class="formula-box"><span>τ</span> = V·Q / (I·b) &nbsp;(kiriş)<br><span>τ</span> = 16T / (πd³) &nbsp;(mil)<br><span>τ_izin</span> ≈ 0.577·Fy &nbsp;(von Mises)<br><span>τ_izin</span> ≈ 0.5·Fy &nbsp;(Tresca)</div></div>
+        <div class="card"><div class="card-title">Deformasyon</div>
+          <div class="formula-box"><span>δ</span> = FL / (AE) &nbsp;(uzama)<br><span>φ</span> = TL / (GJ) &nbsp;(burulma açısı)<br><span>J_daire</span> = πd⁴/32<br><span>y_max</span> = FL³/(3EI) &nbsp;(konsol)</div></div>
+        <div class="card"><div class="card-title">Birleşik Gerilme</div>
+          <div class="formula-box"><span>σ_vm</span> = √(σ² + 3τ²)<br><span>σ₁,₂</span> = σ/2 ± √((σ/2)²+τ²)<br><span>τ_max</span> = √((σ/2)²+τ²)</div></div>
+        <div class="card"><div class="card-title">Yorulma (Goodman)</div>
+          <div class="formula-box"><span>σ_a</span> = (σmax−σmin)/2<br><span>σ_m</span> = (σmax+σmin)/2<br><span>1/SF</span> = σa/Se + σm/Su<br><span>Se'</span> = Ka·Kb·Kc·Kd·Se</div></div>
+        <div class="card"><div class="card-title">Euleryen Burkulma</div>
+          <div class="formula-box"><span>F_cr</span> = π²EI / (K·L)²<br><span>λ</span> = KL/r &nbsp;(incelik oranı)<br><span>r</span> = √(I/A)<br>K: 1.0 (her iki uç serbest)</div></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+function switchPanel(id,btn){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+function toggleTheory(btn){
+  btn.classList.toggle('open');
+  btn.nextElementSibling.classList.toggle('open');
+}
+function autoSF(sfId,stdId){document.getElementById(sfId).value=document.getElementById(stdId).value;}
+function fmt(n,dec){return parseFloat(n.toFixed(dec!==undefined?dec:2));}
+function buildResult(rows,verdict){
+  let h='<div class="result-header">Hesap Sonuçları</div>';
+  h+=rows.map(r=>`<div class="result-row"><span class="result-label">${r[0]}</span><span class="result-val">${r[1]}</span></div>`).join('');
+  h+=`<div class="result-verdict ${verdict.cls}"><span>${verdict.label}</span><span class="verdict-sf">${verdict.sf}</span></div>`;
+  return h;
+}
+function getVerdict(r){
+  if(r>=1.0)return{cls:'verdict-ok', label:'UYGUN — Güvenli bölge',           sf:'SF = '+r.toFixed(2)};
+  if(r>=0.85)return{cls:'verdict-warn',label:'SINIRDA — Yeniden değerlendirin', sf:'SF = '+r.toFixed(2)};
+  return           {cls:'verdict-fail',label:'YETERSİZ — Tasarımı revize edin', sf:'SF = '+r.toFixed(2)};
+}
+function calcCekme(){
+  const F=+document.getElementById('cb-F').value, A=+document.getElementById('cb-A').value, sf=+document.getElementById('cb-sf').value;
+  const Fy=+document.getElementById('cb-mat').value.split(',')[0];
+  const s=F/A, si=Fy/sf, r=si/s;
+  document.getElementById('cb-result').innerHTML=buildResult([
+    ['Uygulanan gerilme σ',fmt(s)+' MPa'],['İzin verilen σ_izin',fmt(si)+' MPa'],
+    ['Kullanım oranı σ/σ_izin',fmt(s/si,3)],['Güvenlik katsayısı SF',fmt(r,2)]
+  ],getVerdict(r));
+}
+function calcEgilme(){
+  const M=+document.getElementById('eg-M').value,V=+document.getElementById('eg-V').value;
+  const I=+document.getElementById('eg-I').value,c=+document.getElementById('eg-c').value;
+  const Aw=+document.getElementById('eg-Aw').value,sf=+document.getElementById('eg-sf').value;
+  const Fy=+document.getElementById('eg-mat').value;
+  const sb=M*c/I,tau=V/Aw,svm=Math.sqrt(sb*sb+3*tau*tau),si=Fy/sf,r=si/svm;
+  document.getElementById('eg-result').innerHTML=buildResult([
+    ['Eğilme gerilmesi σ_b',fmt(sb)+' MPa'],['Kesme gerilmesi τ',fmt(tau)+' MPa'],
+    ['Von Mises σ_vm',fmt(svm)+' MPa'],['İzin verilen σ_izin',fmt(si)+' MPa'],
+    ['Güvenlik katsayısı SF',fmt(r,2)]
+  ],getVerdict(r));
+}
+function calcBurulma(){
+  const T=+document.getElementById('bur-T').value,d=+document.getElementById('bur-d').value;
+  const L=+document.getElementById('bur-L').value,G=+document.getElementById('bur-G').value;
+  const sf=+document.getElementById('bur-sf').value,tau_nom=+document.getElementById('bur-mat').value.split(',')[1];
+  const tau=16*T/(Math.PI*d**3),phi=(32*T*L/(Math.PI*G*d**4))*180/Math.PI,ti=tau_nom/sf,r=ti/tau;
+  document.getElementById('bur-result').innerHTML=buildResult([
+    ['Kayma gerilmesi τ',fmt(tau)+' MPa'],['İzin verilen τ_izin',fmt(ti)+' MPa'],
+    ['Burulma açısı φ',fmt(phi,4)+' °'],['Rijitlik T/φ',fmt(T/phi,1)+' N·mm/°'],
+    ['Güvenlik katsayısı SF',fmt(r,2)]
+  ],getVerdict(r));
+}
+function calcYorulma(){
+  const sm_x=+document.getElementById('yor-smax').value,sm_n=+document.getElementById('yor-smin').value;
+  const Se=+document.getElementById('yor-Se').value,Sy=+document.getElementById('yor-Sy').value;
+  const Ka=+document.getElementById('yor-Ka').value,Kb=+document.getElementById('yor-Kb').value,Kf=+document.getElementById('yor-Kf').value;
+  const Se2=Ka*Kb*Se,sa=(sm_x-sm_n)/2,sm=(sm_x+sm_n)/2,SF=1/((Kf*sa/Se2)+(sm/Sy));
+  const v=SF>=1?{cls:'verdict-ok',label:'GÜVENLİ — Sonsuz ömür',sf:'SF = '+SF.toFixed(2)}
+               :{cls:'verdict-fail',label:'BAŞARISIZ — Kırılma riski mevcut',sf:'SF = '+SF.toFixed(2)};
+  document.getElementById('yor-result').innerHTML=buildResult([
+    ["Düzeltilmiş Se'",fmt(Se2)+' MPa'],['Alternatif gerilme σ_a',fmt(sa)+' MPa'],
+    ['Ortalama gerilme σ_m',fmt(sm)+' MPa'],['Gerilme oranı R',fmt(sm_n/sm_x,3)],
+    ['Goodman SF',fmt(SF,3)]
+  ],v);
+}
+</script>
+</body>
+</html>
